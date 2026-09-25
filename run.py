@@ -10,6 +10,7 @@ from app.routes.parametres import parametres_bp
 
 app = Flask(__name__, template_folder="app/templates", static_folder="app/static")
 app.secret_key = "gmao-local-dev"
+app.jinja_env.globals["gmao_version"] = config.VERSION  # affichée dans l'en-tête (base.html)
 
 app.register_blueprint(equipements_bp)
 app.register_blueprint(sites_bp)
