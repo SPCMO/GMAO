@@ -310,7 +310,10 @@
   <pre>schtasks /create /tn "GMAO - Verification alertes" /sc daily /st 07:00 /tr "\"D:\charles-eddy.piot\Documents\Perso CEP\Git-Claude IA\GMAO\venv\Scripts\python.exe\" \"D:\charles-eddy.piot\Documents\Perso CEP\Git-Claude IA\GMAO\scripts\verifier_alertes.py\""</pre>
   <p class="muted">Adapter les chemins si le script tourne depuis un autre poste. Vérifier ensuite dans le Planificateur de tâches Windows (recherche "Planificateur de tâches" dans le menu Démarrer) que la tâche apparaît bien, avec un test manuel via clic droit → Exécuter.</p>
 
-  <h3>Comment le mail part réellement : relais Google Apps Script</h3>
+  <h3>Comment le mail part réellement : le relais du SPC</h3>
+  <p>Depuis la v1.1, les mails partent de l'adresse de la boîte « prévi » par le <b>relais du SPC</b>, service interne joint directement, sans proxy. Il suffit que le fichier <code>certificat_relais.pem</code> soit à la racine de GMAO, et que l'adresse et le jeton du relais soient saisis dans <b>⚙️ Paramètres</b> → <b>🔗 Relais mail</b>. Le relais n'accepte que les adresses du ministère et une liste d'adresses déclarées.</p>
+
+  <h3>Ancien système (conservé) : relais Google Apps Script</h3>
   <p>Le réseau SPCMO bloque le SMTP direct (587/465, testé et confirmé le 18 août 2026 — timeout avant même l'authentification). Solution retenue : un script <b>Google Apps Script</b> (<code>apps_script/gmao_mail_relay.gs</code>), qui s'exécute côté serveur Google et envoie le mail via <code>GmailApp.sendEmail()</code> — GMAO le contacte simplement par une requête HTTPS (voir « Proxy sortant du réseau RIE » ci-dessous), sans jamais ouvrir de connexion SMTP.</p>
   <p><b>Déploiement (une seule fois)</b> :</p>
   <ol>
@@ -365,6 +368,11 @@ git config --global https.proxy http://pfrie-std.proxy.e2.rie.gouv.fr:8080</pre>
 
 <section id="changelog">
   <h2>Correctifs &amp; nouvelles fonctionnalités</h2>
+
+  <div class="changelog-entry">
+    <div class="changelog-date">28 décembre 2026</div>
+    <p><span class="tag-version">v1.1</span><span class="tag tag-feat">Nouveauté</span> <b>Mails envoyés par le relais du SPC</b> depuis l'adresse de la boîte « prévi » (et non plus Gmail) : liaison directe, sans proxy, dès que le fichier <code>certificat_relais.pem</code> est présent à la racine de l'outil. Sans lui, l'ancien fonctionnement est conservé.</p>
+  </div>
 
   <div class="changelog-entry">
     <div class="changelog-date">25 septembre 2026</div>

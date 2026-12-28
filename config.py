@@ -3,7 +3,7 @@ import os
 # Numéro de version de l'outil (MAJEUR.MINEUR), affiché dans l'en-tête et suivi dans le
 # changelog d'Aide.html : à incrémenter avec une entrée de changelog à chaque changement de
 # comportement (voir Git-Claude IA/CLAUDE.md). v1.0 = première version numérotée.
-VERSION = "1.0"
+VERSION = "1.1"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "data", "gmao.db")

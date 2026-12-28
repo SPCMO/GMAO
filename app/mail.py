@@ -13,6 +13,7 @@ quotidiennement par le Planificateur de tâches Windows).
 import json
 import os
 import smtplib
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -22,7 +23,11 @@ import config
 from app import settings
 
 
-def _opener_relais():
+# Relais interne du SPC : son certificat (public), posé à la racine de GMAO, active la liaison directe, sans proxy.
+CERTIFICAT_RELAIS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "certificat_relais.pem")
+
+
+def _opener_relais(url=""):
     """Opener urllib avec un ProxyHandler explicite (proxy RIE en dur, voir config.PROXY_RIE).
 
     Sur le réseau SPCMO, la détection automatique de proxy de urlopen() s'est révélée
@@ -30,6 +35,9 @@ def _opener_relais():
     d'environnement définie), alors qu'un ProxyHandler construit explicitement fonctionne
     à tous les coups — d'où ce contournement délibéré, en dur pour marcher aussi sur le
     poste des collègues sans configuration système préalable."""
+    if url.startswith("https://") and "script.google.com" not in url and os.path.exists(CERTIFICAT_RELAIS):
+        contexte = ssl.create_default_context(cafile=CERTIFICAT_RELAIS)
+        return urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=contexte))
     proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") or config.PROXY_RIE
     return urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
 
@@ -85,7 +93,7 @@ def _envoyer_via_apps_script(destinataires, sujet, corps):
     derniere_erreur = "Erreur inconnue du relais Apps Script."
     for tentative in range(3):
         try:
-            with _opener_relais().open(req, timeout=20) as resp:
+            with _opener_relais(cfg["apps_script_url"]).open(req, timeout=20) as resp:
                 reponse = json.loads(resp.read().decode("utf-8"))
             if reponse.get("ok"):
                 return True, None

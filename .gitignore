@@ -4,6 +4,7 @@ __pycache__/
 .~lock.*
 settings.json
 data/gmao.db
+certificat_relais.pem
 data/publication_statut.json
 data/connexion_statut.json
 etiquettes/
@@ -12,3 +13,4 @@ Guides.html
 GMAO.qgz
 Presentation_GMAO.pptx
 Presentation_GMAO.pdf
+*.avant_relais
